@@ -1,0 +1,32 @@
+services:
+
+  db:
+    build:
+      context: ./postgres
+    container_name: postgres-pam-lab
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: AdminPass123!
+      POSTGRES_DB: company_db
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    networks:
+      - pam-network
+
+  client:
+    build:
+      context: ./client
+    container_name: python-pam-client
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:-LabPass123!}
+    depends_on:
+      - db
+    networks:
+      - pam-network
+
+networks:
+  pam-network:
+
+volumes:
+  pgdata:
