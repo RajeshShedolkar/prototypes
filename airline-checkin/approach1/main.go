@@ -6,10 +6,12 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"airline-checkin/airline"
 
 	"github.com/charmbracelet/log"
+	// "math/rand"
 )
 
 func book(user *airline.User) (*airline.Seat, error) {
@@ -26,7 +28,7 @@ func book(user *airline.User) (*airline.Seat, error) {
 
 	var seat airline.Seat
 	err = tx.QueryRow(
-		"SELECT id, name, trip_id FROM seats WHERE user_id IS NULL ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED",
+		"SELECT id, name, trip_id FROM seats WHERE user_id IS NULL ORDER BY id LIMIT 1",
 	).Scan(&seat.ID, &seat.Name, &seat.TripID)
 	if err != nil {
 		return nil, err
@@ -49,6 +51,11 @@ func book(user *airline.User) (*airline.Seat, error) {
 }
 
 func main() {
+	start := time.Now()
+	defer func() {
+		log.Infof("Total time taken: %s", time.Since(start))
+	}()
+
 	airline.Reset()
 	log.SetLevel(log.DebugLevel)
 
@@ -60,9 +67,10 @@ func main() {
 	wg.Add(len(users))
 
 	for ix := range users {
+		//sleepTime := time.Duration(rand.Intn(2000)) * time.Millisecond
 		go func(user *airline.User) {
 			defer wg.Done()
-
+			//time.Sleep(sleepTime)
 			seat, err := book(user)
 
 			if err != nil {
