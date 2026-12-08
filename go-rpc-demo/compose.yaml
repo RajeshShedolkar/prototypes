@@ -1,0 +1,15 @@
+
+services:
+  server:
+    build: .
+    container_name: rpc-server
+    command: ["./rpc-demo", "server"]
+    ports:
+      - "8080:8080"
+
+  client:
+    build: .
+    container_name: rpc-client
+    command: ["./rpc-demo", "client"]
+    depends_on:
+      - server
