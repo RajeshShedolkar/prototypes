@@ -26,5 +26,32 @@ func main(){
 	go withdraw(7000)
 	wg.Wait()
 	fmt.Println("final balance", balance)
+	countWithoutMutex()
 
+}
+func countWithoutMutex(){
+	count := 0
+	//i := 1
+	increment := func(i int){
+		fmt.Println("count before increment: ", count, "Iteration: ", i)
+		count++
+		fmt.Println("count after increment: ", count, "Iteration: ", i)
+		fmt.Println("--------------------------------")
+	}
+	var wg sync.WaitGroup
+	for i:=1; i<=10;i++{
+		go increment(i)
+	}
+	wg.Add(10)
+	fmt.Println("final count", count)
+	wg.Wait()	
+	defer wg.Done()
+}
+
+
+func CountWithMutex(){
+	count := 0
+	increment := func(i int){
+		fmt.Println("count before ")
+	}
 }
