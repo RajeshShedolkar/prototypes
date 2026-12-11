@@ -27,41 +27,42 @@ func main(){
 	wg.Wait()
 	fmt.Println("final balance", balance)
 	//countWithoutMutex()
-	CountWithMutex()
+	CountWithMutex1()
 
 }
 func countWithoutMutex(){
 	count := 0
-	//i := 1
+	var wg sync.WaitGroup
 	increment := func(i int){
+		defer wg.Done()
 		fmt.Println("count before increment: ", count, "Iteration: ", i)
 		count++
 		fmt.Println("count after increment: ", count, "Iteration: ", i)
 		fmt.Println("--------------------------------")
 	}
-	var wg sync.WaitGroup
+
+	wg.Add(10)
 	for i:=1; i<=10;i++{
 		go increment(i)
 	}
-	wg.Add(10)
 	fmt.Println("final count", count)
 	wg.Wait()	
-	defer wg.Done()
+	
 }
 
 
-func CountWithMutex(){
+func CountWithMutex1(){
 	count := 0
 	var mu sync.Mutex
 	var wg sync.WaitGroup
 	increment := func(i int){
 		defer wg.Done()
+		fmt.Println("count before increment: ", count, "Current Iteration: ", i)
 		mu.Lock()
-			fmt.Println("count before increment: ", count, "Current Iteration: ", i)
 			count++
-			fmt.Println("count before increment: ", count, "Current Iteration: ", i)
-			fmt.Println("--------------------------------")
 		mu.Unlock()
+		fmt.Println("count before increment: ", count, "Current Iteration: ", i)
+		fmt.Println("--------------------------------")
 	}
 	
 	wg.Add(10)
