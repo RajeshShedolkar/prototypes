@@ -26,7 +26,8 @@ func main(){
 	go withdraw(7000)
 	wg.Wait()
 	fmt.Println("final balance", balance)
-	countWithoutMutex()
+	//countWithoutMutex()
+	CountWithMutex()
 
 }
 func countWithoutMutex(){
@@ -51,7 +52,24 @@ func countWithoutMutex(){
 
 func CountWithMutex(){
 	count := 0
+	var mu sync.Mutex
+	var wg sync.WaitGroup
 	increment := func(i int){
-		fmt.Println("count before ")
+		defer wg.Done()
+		mu.Lock()
+			fmt.Println("count before increment: ", count, "Current Iteration: ", i)
+			count++
+			fmt.Println("count before increment: ", count, "Current Iteration: ", i)
+			fmt.Println("--------------------------------")
+		mu.Unlock()
 	}
+	
+	wg.Add(10)
+	for i:=1; i<11;i++{
+		go increment(i)
+	} 
+	
+	wg.Wait()
+	
+	fmt.Println("Final Count Value: ", count)
 }
