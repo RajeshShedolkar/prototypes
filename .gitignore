@@ -32,3 +32,4 @@ go.work.sum
 # .vscode/
 *.pdf
 __pycache__
+.vscode/
